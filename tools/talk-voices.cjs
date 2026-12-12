@@ -105,14 +105,17 @@ const sessions=[
   'salary-misaki transfer-misaki','vinyl-misaki pottery-misaki',
   'solo-misaki budget-misaki','movie-misaki supper-misaki',
   'sc-misaki-tanaka sc-misaki-kenta','sc-misaki-maho sc-misaki-aya',
-  ...['maho','aya','kenta','kohei','zhou','tanaka'].map(x=>'misaki-'+x+' misaki-'+x+'-extra')
+  ...['maho','aya','kenta','kohei','zhou','tanaka'].map(x=>'misaki-'+x+' misaki-'+x+'-extra'),
+  ...['zhou','kenta','kohei','aya','tanaka'].map(x=>x+' '+x+'-extra')
 ];
 function select(data,id){
   if(/^session-\d{2}$/.test(id)){
     const names=sessions[Number(id.slice(-2))-1];
     if(!names)throw Error('Unknown recording '+id);
     const lines=names.split(' ').flatMap(name=>select(data,name));
-    if(lines.length!==(Number(id.slice(-2))<=4?18:16)||lines.some(l=>l.voice!==lines[0].voice||l.person!==lines[0].person))throw Error('Recording mismatch '+id);
+    const number=Number(id.slice(-2));
+    const expected=number>=5&&number<=16?16:18;
+    if(lines.length!==expected||lines.some(l=>l.voice!==lines[0].voice||l.person!==lines[0].person))throw Error('Recording mismatch '+id);
     return lines;
   }
   if(data.batches.has(id))return data.batches.get(id);
