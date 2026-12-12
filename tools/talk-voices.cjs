@@ -33,6 +33,7 @@ const usage = [
   'node tools/talk-voices.cjs --studio [batch] | --text batch | --json | --export folder',
   'node tools/talk-voices.cjs --import batch input.wav [--dry-run] [--gap=900 | --cuts=4.8,9.2,... | --asr=file.json | --whisper] [--confirmed]',
   'An individual key (e.g. screen-opening) may replace a batch name.',
+  'Use --sessions to list paired recordings. Pass session-01 etc. as the batch for --import.',
   'Add --core to work on the initial cues while talk-sequels.js is still being edited.',
   'Without a transcript, review each take and repeat with --confirmed. Optional --cuts lists seconds within quiet gaps.',
   'Optional --whisper uses MACHIKADO_WHISPER_DIR with Release/whisper-cli.exe and base.bin.'
@@ -97,7 +98,23 @@ function studio(id,lines) {
   const {person,voice}=lines[0];
   return [id+' · '+person+' · '+voice,direction(lines),'','台词',script(lines),'','顺序  '+lines.map(l=>l.key).join(' ')].join('\n');
 }
+// The two scripts in each AI Studio recording were read in this order.
+const sessions=[
+  'salary-aya transfer-aya','vinyl-maho pottery-maho',
+  'solo-kenta budget-kenta','movie-kohei supper-kohei',
+  'salary-misaki transfer-misaki','vinyl-misaki pottery-misaki',
+  'solo-misaki budget-misaki','movie-misaki supper-misaki',
+  'sc-misaki-tanaka sc-misaki-kenta','sc-misaki-maho sc-misaki-aya',
+  ...['maho','aya','kenta','kohei','zhou','tanaka'].map(x=>'misaki-'+x+' misaki-'+x+'-extra')
+];
 function select(data,id){
+  if(/^session-\d{2}$/.test(id)){
+    const names=sessions[Number(id.slice(-2))-1];
+    if(!names)throw Error('Unknown recording '+id);
+    const lines=names.split(' ').flatMap(name=>select(data,name));
+    if(lines.length!==(Number(id.slice(-2))<=4?18:16)||lines.some(l=>l.voice!==lines[0].voice||l.person!==lines[0].person))throw Error('Recording mismatch '+id);
+    return lines;
+  }
   if(data.batches.has(id))return data.batches.get(id);
   if(data.lines.has(id))return [data.lines.get(id)];
   throw Error('Unknown batch or cue. Run --plan first.');
@@ -107,6 +124,18 @@ function main(args){
   args=args.filter(arg=>arg!=='--core');
   const [cmd,id,file,...options]=args;
   if(!cmd||cmd==='--help')return console.log(usage);
+  if(cmd==='--sessions'){
+    const keys=new Set();
+    sessions.forEach((names,i)=>{
+      const label='session-'+String(i+1).padStart(2,'0'),lines=select(data,label);
+      for(const line of lines){
+        if(keys.has(line.key))throw Error('Repeated take '+line.key);
+        keys.add(line.key);
+      }
+      console.log(label,names,lines[0].person,lines[0].voice,lines.length,lines[0].text.slice(0,15));
+    });
+    return console.log(keys.size+' unique cues');
+  }
   if(cmd==='--plan'){
     let n=0;
     for(const [name,lines] of data.batches){
