@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="day.css">
   <link rel="stylesheet" href="talk.css">
   <link rel="stylesheet" href="front.css">
+  <link rel="stylesheet" href="play.css">
   <script src="audio-gemini/catalog.js" defer></script>
   <script src="scenes.js" defer></script>
   <script src="branches.js" defer></script>
@@ -58,7 +59,7 @@
     <div class="wrap mastin">
       <a class="brand" href="#today" lang="ja"><b aria-hidden="true">声</b>街角会話</a>
       <nav aria-label="主导航">
-        <a href="#today" aria-current="location">今日故事</a>
+        <a href="#today" aria-current="location">互动故事</a>
         <a href="#screen">放映厅</a>
         <a href="#collection">选片</a>
         <a href="#studio">对白工坊</a>
@@ -74,22 +75,22 @@
         <div class="front-copy">
           <div class="front-kicker"><span id="frontNumber"></span><span id="frontPlace"></span></div>
           <h2 id="frontTitle"></h2>
+          <button id="frontPlay" aria-haspopup="dialog"></button>
           <p lang="ja" id="frontLead"></p>
-          <div class="front-buttons">
-            <button id="frontPlay"></button>
-            <button id="frontVoice">▶ 原声片段</button>
-          </div>
+          <div class="choice-caption">你会怎么回？<span id="frontScore"></span></div>
+          <div id="frontRoutes"></div>
           <div class="front-switch"><button id="frontPrev" aria-label="上一个话题">←</button><div id="frontMeter"></div><button id="frontNext" aria-label="下一个话题">→</button></div>
         </div>
       </div>
       <div class="front-line"><h2>今天想和谁聊？</h2><button id="frontAll">全部话题 ↗</button></div>
       <div id="frontCast"></div>
-      <div class="front-shortcuts">
+      <details class="front-more"><summary>更多玩法与练习</summary><div class="front-shortcuts">
+        <button id="frontVoice">本话日语手帐</button>
         <button id="frontHome"><strong>下班以后</strong><span>音乐、旅行、电影和美食</span></button>
         <button id="frontDay"><strong>工作与钱</strong><span>谈加薪、换工作、聊开销</span></button>
         <button id="frontQuiz"><strong>听懂这句</strong><span>五段原声，猜猜说了什么</span></button>
         <button id="frontBook"><strong>日语手帐</strong><span>翻词卡，练习更自然的说法</span></button>
-      </div>
+      </div></details>
     </section>
     <section id="screen" class="hero" aria-labelledby="sceneTitle">
       <div class="scene-info">
@@ -229,7 +230,7 @@
     </section>
   </main>
   <dialog id="talk" aria-label="自由会话">
-    <div class="talk-head"><button id="talkBack">‹ 换人</button><strong id="talkTitle">今天想和谁聊？</strong><button id="talkExit" aria-label="关闭自由会话">×</button></div>
+    <div class="talk-head"><button id="talkBack">‹ 选故事</button><strong id="talkTitle">今天想和谁聊？</strong><button id="talkExit" aria-label="关闭自由会话">×</button></div>
     <div id="talkBody" tabindex="-1"></div>
   </dialog>
   <dialog id="dayGame" aria-label="美咲的一天">

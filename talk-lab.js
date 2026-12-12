@@ -30,11 +30,45 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
     el.setAttribute('role','img');
     el.setAttribute('aria-label',t.title);
   }
-  let serial=0;
+  let serial=0,clearState;
+  function sequence(pairs,button,rows=[]){
+    if(button.dataset.playing){silence();return;}
+    if(!beforeVoice())return;
+    silence();
+    button.dataset.label??=button.textContent;
+    const stamp=serial,label=button.dataset.label;
+    button.dataset.playing='yes';
+    clearState=()=>{
+      delete button.dataset.playing;
+      button.textContent=label;
+      for(const row of rows)row.classList.remove('speaking');
+    };
+    function next(index){
+      if(stamp!==serial)return;
+      if(index===pairs.length){silence();return;}
+      const failed=()=>{
+        if(stamp!==serial)return;
+        silence();
+        button.textContent='播放失败 · 重试';
+      };
+      const src=source(pairs[index]);
+      if(!src){failed();return;}
+      rows.forEach((row,j)=>row.classList.toggle('speaking',j===index));
+      button.textContent='■ 停止  '+(index+1)+' / '+pairs.length;
+      track.onended=()=>next(index+1);
+      track.onerror=failed;
+      track.src=src;
+      track.playbackRate=Number($('speed').value);
+      track.play().catch(failed);
+    }
+    next(0);
+  }
   function silence(){
     serial++;
     track.pause();
-    track.onerror=null;
+    track.onerror=track.onended=null;
+    clearState?.();
+    clearState=null;
   }
   function listen(src,b,rate=1){
     if(!beforeVoice())return;
@@ -49,7 +83,7 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
   function voice(parent,pair,auto){
     const src=source(pair);
     if(!src)return;
-    const b=btn(parent,'▶ Google 原声',()=>listen(src,b,Number($('speed').value)),'talk-voice');
+    const b=btn(parent,'▶ 听原声',()=>listen(src,b,Number($('speed').value)),'talk-voice');
     if(auto)listen(src,b,Number($('speed').value));
   }
   function star(parent,item){
@@ -65,9 +99,9 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
     }
     update();
   }
-  function notes(t,opened=false){
+  function notes(t,opened=false,parent=body){
     const material=window.talkStudy[t.id];
-    const d=node(body,'details','','talk-notes');
+    const d=node(parent,'details','','talk-notes');
     d.open=opened;
     node(d,'summary','本幕日语手帐 · 词汇、句型和练习');
     for(const item of deck.filter(x=>x.t===t)){
@@ -184,11 +218,11 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
     }
     if(questions.length)draw();else menu();
   }
-  function home(){
-    const nav=node(body,'div','','lab-nav');
+  function home(parent=body){
+    const nav=node(parent,'div','','lab-nav');
     btn(nav,'▶ 原声听力 · 5 句',()=>quiz());
     btn(nav,'日语手帐 · '+deck.length+' 词',study);
     if(missed.size)btn(nav,'错题 '+missed.size,()=>quiz(true));
   }
-  return {home,notes,voice,silence,poster,quiz,study,available:source};
+  return {home,notes,sequence,voice,silence,poster,quiz,study,available:source};
 };
