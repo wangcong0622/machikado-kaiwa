@@ -1,0 +1,21 @@
+window.talkAudio = {
+  "music-0-ask": "audio-talk/music-0-ask.wav",
+  "music-0-end": "audio-talk/music-0-end.wav",
+  "music-1-ask": "audio-talk/music-1-ask.wav",
+  "music-1-end": "audio-talk/music-1-end.wav",
+  "music-opening": "audio-talk/music-opening.wav",
+  "screen-0-ask": "audio-talk/screen-0-ask.wav",
+  "screen-0-end": "audio-talk/screen-0-end.wav",
+  "screen-1-ask": "audio-talk/screen-1-ask.wav",
+  "screen-1-end": "audio-talk/screen-1-end.wav",
+  "screen-opening": "audio-talk/screen-opening.wav",
+  "tea-0-0-reply": "audio-talk/tea-0-0-reply.wav",
+  "tea-0-1-reply": "audio-talk/tea-0-1-reply.wav",
+  "tea-0-ask": "audio-talk/tea-0-ask.wav",
+  "tea-0-end": "audio-talk/tea-0-end.wav",
+  "tea-1-0-reply": "audio-talk/tea-1-0-reply.wav",
+  "tea-1-1-reply": "audio-talk/tea-1-1-reply.wav",
+  "tea-1-ask": "audio-talk/tea-1-ask.wav",
+  "tea-1-end": "audio-talk/tea-1-end.wav",
+  "tea-opening": "audio-talk/tea-opening.wav"
+};

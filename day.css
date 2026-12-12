@@ -1,0 +1,29 @@
+#dayOpen{display:flex;order:4;align-items:center;width:100%;margin:12px 0;gap:12px;background:#fae8ce;color:#73391d;border:1px solid #e6c5a0;border-radius:14px;text-align:left;padding:7px 14px 7px 7px;font-size:23px}
+#dayOpen img{width:68px;height:54px;object-fit:cover;border-radius:9px}
+#dayOpen span{flex:1;font-size:15px}
+#dayOpen small{display:block;font-size:13px}
+.wide-view #dayOpen{display:none}
+body:has(#dayGame[open]){overflow:hidden}
+#dayGame{width:min(560px,96vw);max-width:96vw;max-height:94dvh;background:#fffcf5;color:var(--ink);border:none;padding:0;border-radius:20px;box-shadow:0 15px 65px #34240e38;overscroll-behavior:contain}
+#dayGame::backdrop{background:#283b3266;backdrop-filter:blur(5px)}
+.day-head{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 4px 20px;position:sticky;top:0;background:#fffcf5;z-index:1}
+#dayTime,#dayBody small{color:#924322;font-weight:600;font-size:13px}
+#dayStill{display:block;width:100%;height:min(29dvh,264px);object-fit:cover;object-position:center 40%}
+#dayBody{padding:16px 22px 20px;outline:none}
+#dayBody p,#dayBody h2{margin:4px 0 10px}
+#dayBody small{display:block;margin:8px 0}
+#dayGame button{background:transparent;color:var(--green);border:0;padding:8px 10px;min-height:42px;font-weight:600;border-radius:10px;font-size:14px}
+#dayGame #dayExit{font-size:24px;padding:0;width:42px}
+#dayGame .day-choice,#dayGame .day-go{display:block;width:100%;padding:11px 15px;margin:8px 0 0;background:#ebf1e5;text-align:left;font-size:15px}
+#dayGame .day-go{background:var(--green);color:white;text-align:center}
+.day-ja{font-size:17px;line-height:1.65}
+.day-answer,.day-note{padding:12px;background:#f8ecd8;border-radius:10px}
+.day-tray{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#dayGame .day-tray button{border:1px solid #bacebd;background:white;font-size:16px;font-weight:500}
+#dayGame .day-tray button:disabled{opacity:.32}
+#dayGame .day-tray .day-tip{background:#ffe2a8;border-color:#bd7a34}
+#dayGame button:hover:enabled,#dayOpen:hover{box-shadow:inset 0 0 0 2px #bd8754}
+#dayBody details{margin:14px 0}
+#dayBody summary{cursor:pointer;color:var(--green)}
+#dayError:not(:empty){padding:10px;color:var(--rust)}
+@media(max-width:700px){#dayOpen{margin:0}#dayOpen img{height:43px}#dayBody{padding:12px}#dayStill{height:min(24dvh,48vw)}}

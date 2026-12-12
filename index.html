@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="challenge.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="mobile-panels.css">
+  <link rel="stylesheet" href="day.css">
+  <link rel="stylesheet" href="talk.css">
+  <link rel="stylesheet" href="front.css">
   <script src="audio-gemini/catalog.js" defer></script>
   <script src="scenes.js" defer></script>
   <script src="branches.js" defer></script>
@@ -33,15 +36,30 @@
   <script src="challenge-original.js" defer></script>
   <script src="challenge-personal.js" defer></script>
   <script src="challenge.js" defer></script>
+  <script src="day.js" defer></script>
+  <script src="talk-life.js" defer></script>
+  <script src="talk-school.js" defer></script>
+  <script src="talk-social.js" defer></script>
+  <script src="talk-sequels.js" defer></script>
+  <script src="talk-study.js" defer></script>
+  <script src="talk-sichuan.js" defer></script>
+  <script src="talk-sichuan-study.js" defer></script>
+  <script src="talk-off.js" defer></script>
+  <script src="talk-weekend.js" defer></script>
+  <script src="talk-off-study.js" defer></script>
+  <script src="audio-talk/catalog.js" defer></script>
+  <script src="talk-lab.js" defer></script>
+  <script src="talk.js" defer></script>
   <script src="library.js" defer></script>
   <script src="desktop.js" defer></script><script src="guide.js" defer></script>
 </head>
 <body>
   <header class="mast">
     <div class="wrap mastin">
-      <a class="brand" href="#screen" lang="ja"><b aria-hidden="true">声</b>街角会話</a>
+      <a class="brand" href="#today" lang="ja"><b aria-hidden="true">声</b>街角会話</a>
       <nav aria-label="主导航">
-        <a href="#screen" aria-current="location">放映厅</a>
+        <a href="#today" aria-current="location">今日故事</a>
+        <a href="#screen">放映厅</a>
         <a href="#collection">选片</a>
         <a href="#studio">对白工坊</a>
       </nav>
@@ -50,6 +68,29 @@
   </header>
 
   <main class="wrap">
+    <section id="today" aria-label="今日故事">
+      <div class="front-cover">
+        <div id="frontArt"></div>
+        <div class="front-copy">
+          <div class="front-kicker"><span id="frontNumber"></span><span id="frontPlace"></span></div>
+          <h2 id="frontTitle"></h2>
+          <p lang="ja" id="frontLead"></p>
+          <div class="front-buttons">
+            <button id="frontPlay"></button>
+            <button id="frontVoice">▶ 原声片段</button>
+          </div>
+          <div class="front-switch"><button id="frontPrev" aria-label="上一个话题">←</button><div id="frontMeter"></div><button id="frontNext" aria-label="下一个话题">→</button></div>
+        </div>
+      </div>
+      <div class="front-line"><h2>今天想和谁聊？</h2><button id="frontAll">全部话题 ↗</button></div>
+      <div id="frontCast"></div>
+      <div class="front-shortcuts">
+        <button id="frontHome"><strong>下班以后</strong><span>音乐、旅行、电影和美食</span></button>
+        <button id="frontDay"><strong>工作与钱</strong><span>谈加薪、换工作、聊开销</span></button>
+        <button id="frontQuiz"><strong>听懂这句</strong><span>五段原声，猜猜说了什么</span></button>
+        <button id="frontBook"><strong>日语手帐</strong><span>翻词卡，练习更自然的说法</span></button>
+      </div>
+    </section>
     <section id="screen" class="hero" aria-labelledby="sceneTitle">
       <div class="scene-info">
         <div class="scene-meta"><span id="sceneNumber"></span><span id="sceneTag"></span></div>
@@ -61,6 +102,8 @@
           <button class="secondary" id="jumpChoice"><span class="choice-prefix">试试</span>关键回应 <span aria-hidden="true">↗</span></button>
           <button class="secondary" id="challengeOpen" aria-haspopup="dialog">对白闯关 <span aria-hidden="true">→</span></button>
         </div>
+        <button id="talkOpen" aria-haspopup="dialog"><span class="talk-faces"><img src="assets/daylight/cafe-a.webp" alt=""><img src="assets/daylight/briefing-b.webp" alt=""></span><span>今天想和谁聊？<small id="talkCount">自由会话 · 选人开聊</small></span>↗</button>
+        <button id="dayOpen" aria-haspopup="dialog"><img src="assets/daylight/nursery.webp" alt=""><span><strong>玩一局 · 美咲的一天</strong><small id="dayCount">三次选择，八种结局</small></span>›</button>
         <button class="observe-entry" id="observeScene" aria-haspopup="dialog">
           <span class="observe-thumb"><img id="observationThumb" alt=""></span>
           <span><small>现场观察</small><strong id="observationSubject"></strong></span>
@@ -185,6 +228,16 @@
       </div>
     </section>
   </main>
+  <dialog id="talk" aria-label="自由会话">
+    <div class="talk-head"><button id="talkBack">‹ 换人</button><strong id="talkTitle">今天想和谁聊？</strong><button id="talkExit" aria-label="关闭自由会话">×</button></div>
+    <div id="talkBody" tabindex="-1"></div>
+  </dialog>
+  <dialog id="dayGame" aria-label="美咲的一天">
+    <div class="day-head"><strong>美咲的一天</strong><span id="dayTime"></span><button id="dayExit" aria-label="退出剧情">×</button></div>
+    <img id="dayStill" alt="">
+    <div id="dayBody"></div>
+    <div id="dayError" role="status"></div>
+  </dialog>
 
   <dialog id="guide" aria-labelledby="guideTitle" aria-describedby="guideText">
     <button id="guideSpot" type="button"></button>

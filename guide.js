@@ -2,6 +2,8 @@
   'use strict';
   const get = id => document.getElementById(id);
   const steps = [
+    ['#talkOpen','找个人聊聊','选一个人和一个话题，先用自己的日语说。按立场进入追问，展开示范可以比较措辞。录音只在本轮回听。'],
+    ['#dayOpen','演一回美咲','送女儿入园、在塾里见家长、回家遇到邻居。选你想说的意思，点词块拼出日语。结局可以收藏，也可以倒回去换个说法。'],
     ['#scenePlay','播放本幕','从这里开始听当前场景。播放时，同一个按钮可以暂停或继续。'],
     ['.caption-options label:has(input[value="listen"])','先听，再看字幕','选「先听」会收起字幕。每句结束后，你可以重听、显示日语，或继续听下一句。'],
     ['#cast button:nth-child(2)','选一个人物，和对方接戏','点这个角色，从第一句进入对戏。轮到你时，剧情会停下；说完再点「我说完了」。'],
@@ -11,7 +13,6 @@
     ['#hearExample','听懂表达和词汇','对白工坊会高亮原句里的重点表达，也给出词汇读音和中文释义。点这里听对应原句。']
   ];
   const modal=get('guide'),spot=get('guideSpot'),card=get('guideCard');
-  const seenKey='machikado.spotlightSeen.v1';
   let step=0,target=null,origin,track,wasWide,runTarget=false,raf=0;
   const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
   function place(){
@@ -63,10 +64,9 @@
     if(e.key==='ArrowLeft'&&step>0){e.preventDefault();show(step-1);}
   });
   modal.addEventListener('close',()=>{
-    try{localStorage.setItem(seenKey,'1');}catch{}
     if(runTarget){
       target.focus({preventScroll:true});target.click();
-      if(step===1 && track===audio && state==='paused')toggle();
+      if(target.matches('.caption-options label') && track===audio && state==='paused')toggle();
     }else{
       if(wasWide && !get('screen').classList.contains('wide-view'))get('wideMode').click();
       scrollTo({left:origin.x,top:origin.y,behavior:'instant'});
@@ -78,7 +78,4 @@
   window.addEventListener('resize',schedule);
   window.addEventListener('scroll',schedule,true);
   new ResizeObserver(schedule).observe(card);
-  let seen=false;
-  try{seen=localStorage.getItem(seenKey)==='1';}catch{}
-  if(!seen)open();
 })();
