@@ -22,13 +22,42 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
     }
     return a;
   }
-  function poster(parent,t,closing=false){
+  function poster(parent,t,closing=false,angle=null){
     const index=topics.indexOf(t);
+    const sheet=['life','school','social',closing?'sichuan1':'sichuan0','off0','off1'][Math.floor(index/4)];
+    const url='assets/talk/'+sheet;
     const el=node(parent,'div','','talk-shot');
-    el.style.backgroundImage='url("assets/talk/'+['life','school','social',closing?'sichuan1':'sichuan0','off0','off1'][Math.floor(index/4)]+'.png")';
+    el.style.backgroundImage='url("'+url+'.png")';
     el.style.backgroundPosition=(index%2?'99.65%':'0.35%')+' '+(index%4>1?'99.5%':'0.5%');
     el.setAttribute('role','img');
     el.setAttribute('aria-label',t.title);
+    // Catalog tiles stay lightweight. Only the open story and cover offer a reverse shot.
+    if(angle===null)return;
+    const frame=parent.id==='frontArt'?parent:node(parent,'div','','angle-frame');
+    if(frame!==parent)frame.append(el);
+    const swap=btn(frame,'',()=>show(1-current),'angle-swap');
+    const still=new Image();
+    let current=0,requested=angle;
+    function show(n){
+      requested=n;
+      if(n&&!still.naturalWidth){
+        if(!still.src)still.src=url+'-reverse.png';
+        swap.setAttribute('aria-busy','true');
+        return;
+      }
+      current=n;
+      el.style.backgroundImage='url("'+url+(n?'-reverse':'')+'.png")';
+      swap.textContent=(n+1)+' / 2';
+      swap.setAttribute('aria-busy','false');
+      swap.setAttribute('aria-label',t.title+'，切换至镜头 '+(2-n));
+      swap.title='切换镜头';
+      el.setAttribute('aria-label',t.title+' · 镜头 '+(n+1));
+    }
+    still.onload=()=>{if(parent.contains(el))show(requested);};
+    still.onerror=()=>{swap.hidden=true;};
+    show(0);
+    if(angle)show(1);
+    else if(parent.id!=='frontArt')still.src=url+'-reverse.png';
   }
   let serial=0,clearState;
   function sequence(pairs,button,rows=[]){

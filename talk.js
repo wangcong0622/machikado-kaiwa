@@ -211,7 +211,7 @@
   function stageFor(t,step){
     body.classList.add('playing-story');
     const view=node(body,'div','','story-view');
-    lab.poster(view,t,step===3);
+    lab.poster(view,t,step>=2,step%2);
     const caption=node(view,'div','','story-caption');
     node(caption,'span',t.title);
     node(caption,'span',['开场','追问','转折','尾声'][step]+'  0'+(step+1)+' / 04');
@@ -401,7 +401,7 @@
     featured=(n+fronts.length)%fronts.length;
     const t=fronts[featured];
     $('frontArt').replaceChildren();
-    lab.poster($('frontArt'),t);
+    lab.poster($('frontArt'),t,false,0);
     $('frontNumber').textContent='第 '+String(featured+1).padStart(2,'0')+' 話';
     $('frontPlace').textContent=t.place;
     const title=$('frontTitle');

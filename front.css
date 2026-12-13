@@ -13,6 +13,15 @@ body{background:#faf8f1}
 .front-cover{display:grid;align-items:center;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,4.2vw,66px)}
 .front-gallery,.front-copy{min-width:0}
 #frontArt{border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #43271212;background:#ede7db}
+#frontArt,.angle-frame{position:relative}
+#today .angle-swap,#talk .angle-swap{
+ position:absolute;bottom:10px;right:10px;display:flex;align-items:center;gap:7px;
+ border:1px solid #ffffff88;border-radius:24px;padding:6px 12px;min-height:36px;
+ font:600 13px/1.4 system-ui;color:#fff;background:#162e29cf;box-shadow:0 2px 6px #15251b22
+}
+.angle-swap:before{content:'';width:18px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h18l-4-4M21 16H3l4 4'/%3E%3C/svg%3E")}
+#today .angle-swap:hover,#talk .angle-swap:hover{background:var(--pine)}
+.angle-swap[aria-busy=true]{cursor:progress}
 #frontArt .talk-shot{border-radius:0}
 .front-switch{display:flex;align-items:center;gap:12px;margin-top:15px}
 #today .front-switch>button{width:40px;min-height:40px;flex:none;font:28px/1 Georgia;border-radius:50%;border:1px solid #c5cbbf;background:var(--cover-paper);padding:0 0 4px}
