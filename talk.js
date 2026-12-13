@@ -211,14 +211,15 @@
   function stageFor(t,step){
     body.classList.add('playing-story');
     const view=node(body,'div','','story-view');
-    lab.poster(view,t,step>=2,step%2);
+    const angles=trip.includes(t)?[0,2,0,2]:[0,1,2,0];
+    const direct=lab.poster(view,t,step>=2,angles[step]);
     const caption=node(view,'div','','story-caption');
     node(caption,'span',t.title);
     node(caption,'span',['开场','追问','转折','尾声'][step]+'  0'+(step+1)+' / 04');
     const progress=node(view,'div','','story-progress');
     progress.setAttribute('aria-hidden','true');
     for(let n=0;n<4;n++)node(progress,'span','',n<=step?'filled':'');
-    return node(body,'div','','story-main');
+    return {main:node(body,'div','','story-main'),direct};
   }
   function exchange(parent,t,pairs){
     const rows=[];
@@ -247,7 +248,7 @@
   function run(t,i,step=0,target){
     reset(t.person+' · '+t.role,menu);
     const route=t.routes[i];
-    const main=stageFor(t,step);
+    const {main}=stageFor(t,step);
     const pairs=step===0?[t.opening]:step===1?[route.say,route.ask]:[route.example,route.end];
     const q=node(main,'div','','talk-question');
     exchange(q,t,pairs);
@@ -297,7 +298,7 @@
     saveSet(albumKey,album);
     count();
     updateScore();
-    const main=stageFor(t,3);
+    const {main,direct}=stageFor(t,3);
     const reply=node(main,'div','','talk-question');
     exchange(reply,t,[choice.say,choice.reply]);
     node(main,'small','本话结局  '+seen(t)+' / 4　·　全部  '+album.size+' / '+endingTotal);
@@ -332,7 +333,7 @@
     const pairs=[t.opening,route.say,route.ask,route.example,route.end,choice.say,choice.reply];
     const replay=node(main,'details','','talk-example');
     node(replay,'summary','回看与连听完整对话');
-    const full=btn(replay,'▶ 连听七句对白',()=>lab.sequence(pairs,full,rows),'talk-voice full-play');
+    const full=btn(replay,'▶ 连听七句对白',()=>lab.sequence(pairs,full,rows,direct),'talk-voice full-play');
     replay.ontoggle=()=>{if(!replay.open&&full.dataset.playing)lab.silence();};
     const rows=pairs.map((pair,index)=>{
       const row=node(replay,'div','','story-line');

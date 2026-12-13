@@ -24,43 +24,58 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
   }
   function poster(parent,t,closing=false,angle=null){
     const index=topics.indexOf(t);
-    const sheet=['life','school','social',closing?'sichuan1':'sichuan0','off0','off1'][Math.floor(index/4)];
-    const url='assets/talk/'+sheet;
+    const sheet=end=>['life','school','social',end?'sichuan1':'sichuan0','off0','off1'][Math.floor(index/4)];
+    const suffix=['','-reverse','-detail'];
+    const path=(end,n)=>'assets/talk/'+sheet(end)+suffix[n]+'.png';
     const el=node(parent,'div','','talk-shot');
-    el.style.backgroundImage='url("'+url+'.png")';
+    el.style.backgroundImage='url("'+path(closing,0)+'")';
     el.style.backgroundPosition=(index%2?'99.65%':'0.35%')+' '+(index%4>1?'99.5%':'0.5%');
     el.setAttribute('role','img');
     el.setAttribute('aria-label',t.title);
-    // Catalog tiles stay lightweight. Only the open story and cover offer a reverse shot.
+    // Catalog tiles stay lightweight. Only the open story and cover offer extra angles.
     if(angle===null)return;
     const frame=parent.id==='frontArt'?parent:node(parent,'div','','angle-frame');
     if(frame!==parent)frame.append(el);
-    const swap=btn(frame,'',()=>show(1-current),'angle-swap');
-    const still=new Image();
-    let current=0,requested=angle;
-    function show(n){
-      requested=n;
-      if(n&&!still.naturalWidth){
-        if(!still.src)still.src=url+'-reverse.png';
-        swap.setAttribute('aria-busy','true');
-        return;
-      }
-      current=n;
-      el.style.backgroundImage='url("'+url+(n?'-reverse':'')+'.png")';
-      swap.textContent=(n+1)+' / 2';
-      swap.setAttribute('aria-busy','false');
-      swap.setAttribute('aria-label',t.title+'，切换至镜头 '+(2-n));
+    let manual=false,requested=0,end=closing,revision=0;
+    const swap=btn(frame,'',()=>{
+      manual=true;
+      show((requested+1)%suffix.length,end);
+    },'angle-swap');
+    function paint(n,late){
+      el.style.backgroundImage='url("'+path(late,n)+'")';
+      swap.textContent=(n+1)+' / '+suffix.length;
       swap.title='切换镜头';
+      swap.setAttribute('aria-busy','false');
+      swap.setAttribute('aria-label',t.title+'，切换至镜头 '+((n+1)%suffix.length+1));
       el.setAttribute('aria-label',t.title+' · 镜头 '+(n+1));
     }
-    still.onload=()=>{if(parent.contains(el))show(requested);};
-    still.onerror=()=>{swap.hidden=true;};
-    show(0);
-    if(angle)show(1);
-    else if(parent.id!=='frontArt')still.src=url+'-reverse.png';
+    function show(n,late=closing){
+      requested=n;
+      end=late;
+      const ticket=++revision;
+      const still=new Image();
+      swap.setAttribute('aria-busy','true');
+      still.onload=()=>{
+        if(ticket===revision&&el.isConnected)paint(n,late);
+      };
+      still.onerror=()=>{
+        if(ticket!==revision)return;
+        swap.setAttribute('aria-busy','false');
+        swap.title='镜头暂时无法加载，点击换一张';
+      };
+      still.src=path(late,n);
+    }
+    paint(0,closing);
+    if(angle)show(angle);
+    // Cut on dialogue beats. Sichuan episodes change locations halfway through.
+    const cuts=sheet(false)===sheet(true)?[0,1,null,2,null,1,0]:[0,1,2,null,0,1,2];
+    return line=>{
+      if(line===0)manual=false;
+      if(!manual&&cuts[line]!=null)show(cuts[line],line>=4);
+    };
   }
   let serial=0,clearState;
-  function sequence(pairs,button,rows=[]){
+  function sequence(pairs,button,rows=[],onLine){
     if(button.dataset.playing){silence();return;}
     if(!beforeVoice())return;
     silence();
@@ -82,6 +97,7 @@ window.makeTalkLab=({body,topics,ordered,node,btn,reset,menu,run,phrase,beforeVo
       };
       const src=source(pairs[index]);
       if(!src){failed();return;}
+      onLine?.(index);
       rows.forEach((row,j)=>row.classList.toggle('speaking',j===index));
       button.textContent='■ 停止  '+(index+1)+' / '+pairs.length;
       track.onended=()=>next(index+1);
