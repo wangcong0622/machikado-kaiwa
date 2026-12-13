@@ -215,6 +215,9 @@
     const caption=node(view,'div','','story-caption');
     node(caption,'span',t.title);
     node(caption,'span',['开场','追问','转折','尾声'][step]+'  0'+(step+1)+' / 04');
+    const progress=node(view,'div','','story-progress');
+    progress.setAttribute('aria-hidden','true');
+    for(let n=0;n<4;n++)node(progress,'span','',n<=step?'filled':'');
     return node(body,'div','','story-main');
   }
   function exchange(parent,t,pairs){
@@ -222,7 +225,10 @@
     pairs.forEach((pair,k)=>{
       const row=node(parent,'div','','story-line');
       rows.push(row);
-      node(row,'small',k===pairs.length-1?t.person:'你 · 美咲');
+      const speaker=node(row,'small',k===pairs.length-1?t.person:'你 · 美咲');
+      const wave=node(speaker,'span','','voice-wave');
+      wave.setAttribute('aria-hidden','true');
+      for(let n=0;n<5;n++)node(wave,'i');
       node(row,'p',pair[0]).lang='ja';
     });
     const tools=node(parent,'div','','line-tools');
@@ -366,7 +372,22 @@
   $('frontAll').textContent='全部 '+topics.length+' 个话题 ↗';
   $('frontAll').onclick=()=>{selected='';openPanel(menu);};
   const fronts=ordered.filter(own);
-  $('frontMeter').style.setProperty('--segment',100/fronts.length+'%');
+  const stills=fronts.map((story,index)=>{
+    const b=btn($('frontMeter'),'',()=>feature(index),'front-still');
+    b.setAttribute('aria-label','第 '+(index+1)+' 话，'+story.title);
+    b.title=story.title;
+    lab.poster(b,story);
+    return b;
+  });
+  function frameCurrent(){
+    const strip=$('frontMeter'),active=stills[featured];
+    const stride=stills[1].offsetLeft-stills[0].offsetLeft;
+    if(!stride)return;
+    const count=Math.round(strip.clientWidth/stride);
+    const lead=Math.max(0,featured-Math.floor(count/2));
+    strip.scrollLeft=stills[lead].offsetLeft-stills[0].offsetLeft;
+  }
+  new ResizeObserver(frameCurrent).observe($('frontMeter'));
   let featured=0;
   function updateScore(){
     const t=fronts[featured];
@@ -383,9 +404,13 @@
     lab.poster($('frontArt'),t);
     $('frontNumber').textContent='第 '+String(featured+1).padStart(2,'0')+' 話';
     $('frontPlace').textContent=t.place;
-    $('frontTitle').textContent=t.title;
+    const title=$('frontTitle');
+    title.replaceChildren();
+    for(const part of t.title.split(/(?<=[，、？])/u))node(title,'span',part);
     $('frontLead').textContent=t.opening[0];
-    $('frontPlay').textContent='▶  听'+t.person+'开场';
+    $('frontPlay').textContent=t.person;
+    $('frontPlay').setAttribute('aria-label','听'+t.person+'开场');
+    $('frontPlay').title='听'+t.person+'开场';
     $('frontRoutes').replaceChildren();
     t.routes.forEach((r,i)=>choiceButton($('frontRoutes'),r.label,i,done.has(t.id+i),()=>openPanel(()=>run(t,i,1))));
     updateScore();
@@ -394,7 +419,8 @@
     $('frontVoice').onclick=()=>{
       openPanel(()=>{reset(t.title,menu);lab.notes(t,true);btn(body,'带着这句去聊 →',()=>run(t),'talk-next');});
     };
-    $('frontMeter').style.setProperty('--at',100*featured/fronts.length+'%');
+    stills.forEach((b,index)=>b.setAttribute('aria-pressed',String(index===featured)));
+    frameCurrent();
     for(const b of $('frontCast').children)b.setAttribute('aria-pressed',String(b.dataset.name===t.person));
   }
   for(const name of cast){

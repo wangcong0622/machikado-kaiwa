@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="mobile-panels.css">
   <link rel="stylesheet" href="day.css">
   <link rel="stylesheet" href="talk.css">
-  <link rel="stylesheet" href="front.css">
   <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="front.css">
   <script src="audio-gemini/catalog.js" defer></script>
   <script src="scenes.js" defer></script>
   <script src="branches.js" defer></script>
@@ -71,15 +71,23 @@
   <main class="wrap">
     <section id="today" aria-label="今日故事">
       <div class="front-cover">
-        <div id="frontArt"></div>
+        <div class="front-gallery">
+          <div id="frontArt"></div>
+          <div class="front-switch" role="group" aria-label="切换故事">
+            <button id="frontPrev" aria-label="上一个故事">‹</button>
+            <div id="frontMeter"></div>
+            <button id="frontNext" aria-label="下一个故事">›</button>
+          </div>
+        </div>
         <div class="front-copy">
           <div class="front-kicker"><span id="frontNumber"></span><span id="frontPlace"></span></div>
-          <h2 id="frontTitle"></h2>
-          <button id="frontPlay" aria-haspopup="dialog"></button>
-          <p lang="ja" id="frontLead"></p>
+          <h2 id="frontTitle" aria-live="polite"></h2>
+          <div class="front-dialogue">
+            <button id="frontPlay" aria-haspopup="dialog"></button>
+            <p lang="ja" id="frontLead"></p>
+          </div>
           <div class="choice-caption">你会怎么回？<span id="frontScore"></span></div>
           <div id="frontRoutes"></div>
-          <div class="front-switch"><button id="frontPrev" aria-label="上一个话题">←</button><div id="frontMeter"></div><button id="frontNext" aria-label="下一个话题">→</button></div>
         </div>
       </div>
       <div class="front-line"><h2>今天想和谁聊？</h2><button id="frontAll">全部话题 ↗</button></div>
